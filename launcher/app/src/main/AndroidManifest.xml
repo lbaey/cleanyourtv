@@ -21,6 +21,11 @@
     <!-- YaOS (Yandex TV OS): HDMI, AV and the tuner all play in com.yandex.tv.live, whose activities require
          this permission (protection level normal, so it is granted at install). Ignored on other TVs. -->
     <uses-permission android:name="yandex.tv.permission.ACCESS_TV_SOURCE" />
+    <!-- remote_battery_warning: reads the Bluetooth remote's battery level (GATT Battery Service) at most once an
+         hour while Home is in front. Normal permission on Android 9-11; BLUETOOTH_CONNECT is a runtime grant from
+         Android 12 (pm grant). -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
     <!-- Android 11+ package visibility: lets the launcher list the TV apps it shows as tiles, and the
          apps that declare a module card (docs/specs/card.md). -->
@@ -183,6 +188,14 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:noHistory="true"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+
+        <!-- now_playing_fullscreen: the playing track full screen, opened from the now-playing pill. -->
+        <activity
+            android:name=".NowPlayingActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
 
         <!-- stock_home_redirect at boot: HomeKeyService opens this invisible activity once, so the screen behind

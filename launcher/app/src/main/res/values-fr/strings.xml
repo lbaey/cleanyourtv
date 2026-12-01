@@ -73,8 +73,11 @@
     <string name="tile_add_to_dock">Ajouter au dock</string>
     <string name="tile_replace_in_dock">Remplacer par une autre appli</string>
     <string name="dock_edit_pick_place">Choisissez l\'emplacement du dock pour cette appli et appuyez sur OK. Retour pour annuler.</string>
+    <string name="remote_battery">%1$d %%</string>
+    <string name="remote_battery_full">Pile de la télécommande %1$d %%</string>
     <string name="reorder">Réorganiser les applis</string>
     <string name="now_playing">En cours de lecture</string>
+    <string name="now_playing_toggle">Lecture / pause</string>
     <string name="now_playing_open">Ouvrir l’appli</string>
     <string name="now_playing_next">Morceau suivant</string>
     <string name="now_playing_previous">Morceau précédent</string>

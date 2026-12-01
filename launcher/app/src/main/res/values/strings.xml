@@ -104,8 +104,11 @@
     <string name="tile_add_to_dock">Add to dock</string>
     <string name="tile_replace_in_dock">Replace with another app</string>
     <string name="dock_edit_pick_place">Choose the dock place for this app and press OK. Back to cancel.</string>
+    <string name="remote_battery">%1$d%%</string>
+    <string name="remote_battery_full">Remote battery %1$d%%</string>
     <string name="reorder">Reorder apps</string>
     <string name="now_playing">Now playing</string>
+    <string name="now_playing_toggle">Play / pause</string>
     <string name="now_playing_open">Open the app</string>
     <string name="now_playing_next">Next track</string>
     <string name="now_playing_previous">Previous track</string>

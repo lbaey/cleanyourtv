@@ -337,12 +337,24 @@
                     android:id="@+id/btnNowPlaying"
                     style="@style/TopButton"
                     android:visibility="gone"
-                    android:maxWidth="380dp"
+                    android:maxWidth="260dp"
                     android:paddingStart="6dp"
                     android:singleLine="true"
                     android:ellipsize="end"
                     android:contentDescription="@string/now_playing"
                     android:nextFocusDown="@+id/grid" />
+
+                <TextView
+                    android:id="@+id/remoteBattery"
+                    style="@style/TopButton"
+                    android:visibility="gone"
+                    android:focusable="false"
+                    android:clickable="false"
+                    android:singleLine="true"
+                    android:drawableStart="@drawable/ic_battery_low"
+                    android:background="@drawable/remote_battery_bg"
+                    android:textColor="#FFFFFFFF"
+                    android:drawableTint="#FFFFFFFF" />
 
                 <TextView
                     android:id="@+id/btnInputs"

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Darkens the blurred artwork towards the left, where the text sits. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="0" android:startColor="#D9000000" android:centerColor="#8C000000" android:endColor="#40000000" />
+</shape>

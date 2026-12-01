@@ -55,6 +55,9 @@ final class NowPlaying {
     private String artKey;
     private Drawable art;
     private boolean started;
+    /** Whether the shown session was playing at the last render; null until the first render after start(). */
+    private Boolean wasPlaying;
+    private Runnable onPlaybackStart;
 
     private final MediaSessionManager.OnActiveSessionsChangedListener sessionsChanged = this::choose;
 
@@ -104,7 +107,23 @@ final class NowPlaying {
         return on;
     }
 
-    private static JSONObject readTheme(File file) {
+    /** now_playing_fullscreen from config.xml, overridden by the theme. */
+    static boolean fullscreen(Context ctx) {
+        boolean on = ctx.getResources().getBoolean(R.bool.now_playing_fullscreen);
+        JSONObject theme = readTheme(new File(ctx.getFilesDir(), Config.FILE_NAME));
+        if (theme != null) {
+            Object v = theme.opt("now_playing_fullscreen");
+            if (v instanceof Boolean) on = (Boolean) v;
+        }
+        return on;
+    }
+
+    /** Play or pause the shown session. */
+    void playPause() {
+        toggle();
+    }
+
+    static JSONObject readTheme(File file) {
         if (!file.isFile() || file.length() > 64 * 1024) return null;
         try (InputStream in = new FileInputStream(file)) {
             byte[] bytes = new byte[(int) file.length()];
@@ -120,8 +139,19 @@ final class NowPlaying {
         }
     }
 
+    /** Runs when playback starts while Home is in front (not when Home comes back to a session already playing). */
+    void setOnPlaybackStart(Runnable action) {
+        onPlaybackStart = action;
+    }
+
+    /** OK on the pill: this action instead of play/pause (the full-screen view). */
+    void setOnOpen(Runnable action) {
+        pill.setOnClickListener(v -> action.run());
+    }
+
     void start() {
         if (started) return;
+        wasPlaying = null;
         try {
             sessions.addOnActiveSessionsChangedListener(sessionsChanged, listener, handler);
             started = true;
@@ -151,19 +181,20 @@ final class NowPlaying {
 
     /** The session to show: the first one playing, else the first one paused with a title. */
     private void choose(List<MediaController> list) {
-        MediaController pick = null;
-        if (list != null) {
-            for (MediaController c : list) {
-                if (playing(c.getPlaybackState()) && hasTitle(c)) { pick = c; break; }
-            }
-            if (pick == null) {
-                for (MediaController c : list) {
-                    if (showable(c.getPlaybackState()) && hasTitle(c)) { pick = c; break; }
-                }
-            }
-        }
-        follow(pick);
+        follow(pick(list));
         render();
+    }
+
+    /** The session to show: the first one playing, else the first one paused with a title; null for none. */
+    static MediaController pick(List<MediaController> list) {
+        if (list == null) return null;
+        for (MediaController c : list) {
+            if (playing(c.getPlaybackState()) && hasTitle(c)) return c;
+        }
+        for (MediaController c : list) {
+            if (showable(c.getPlaybackState()) && hasTitle(c)) return c;
+        }
+        return null;
     }
 
     private void follow(MediaController next) {
@@ -182,11 +213,11 @@ final class NowPlaying {
         return playing(s) || (s != null && s.getState() == PlaybackState.STATE_PAUSED);
     }
 
-    private static boolean hasTitle(MediaController c) {
+    static boolean hasTitle(MediaController c) {
         return !TextUtils.isEmpty(title(c.getMetadata()));
     }
 
-    private static CharSequence title(MediaMetadata m) {
+    static CharSequence title(MediaMetadata m) {
         if (m == null) return null;
         CharSequence t = m.getText(MediaMetadata.METADATA_KEY_TITLE);
         return TextUtils.isEmpty(t) ? m.getDescription().getTitle() : t;
@@ -201,6 +232,9 @@ final class NowPlaying {
     }
 
     private void render() {
+        boolean now = current != null && playing(current.getPlaybackState());
+        if (wasPlaying != null && !wasPlaying && now && onPlaybackStart != null) handler.post(onPlaybackStart);
+        if (started) wasPlaying = now;
         if (current == null || !showable(current.getPlaybackState())) {
             hide();
             return;

@@ -317,6 +317,16 @@
          notification listener allowed once (cmd notification allow_listener com.gathin.tvhome/.GuardRevival);
          without it the pill stays hidden. Can also be set with "now_playing_pill" in a theme. -->
     <bool name="now_playing_pill">false</bool>
+    <!-- now_playing_fullscreen: with now_playing_pill, OK on the pill opens a full-screen view (artwork, title,
+         progress, controls) and the view opens by itself when playback starts while Home is in front. The view
+         drifts and its background moves slowly, then dims after two minutes without a key, against OLED
+         burn-in. Can also be set with "now_playing_fullscreen" in a theme. -->
+    <bool name="now_playing_fullscreen">false</bool>
+    <!-- remote_battery_warning: a pill before the top buttons when a connected Bluetooth remote's battery is at
+         or under this percentage. 0 turns it off. The level is read from the remote's Battery Service at most
+         once an hour while Home is in front, then the connection is closed. Can also be set with
+         "remote_battery_warning" in a theme. -->
+    <integer name="remote_battery_warning">0</integer>
     <!-- The dock as its own row: a lighter band, no names under the tiles, parked low on the screen with the top
          shelf above it. false makes the dock apps simply the first tiles of one plain grid (still in dock_apps
          order, no empty slots), with names under every tile and the glow behind every focused tile. -->

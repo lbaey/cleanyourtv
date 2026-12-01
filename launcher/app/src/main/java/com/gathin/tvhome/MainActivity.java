@@ -224,6 +224,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private TextView btnVpn;
     /** now_playing_pill: the background media session as a pill before the top buttons; null when off. */
     private NowPlaying nowPlaying;
+    /** remote_battery_warning: a pill when the Bluetooth remote's battery is low; null when off. */
+    private RemoteBattery remoteBattery;
     /** The VpnBadge pill state btnVpn shows, so a refresh that changes nothing does not restyle it. */
     private int vpnPillState = VpnBadge.PILL_HIDDEN;
     /** icon_only_vpn: the VPN pill is a round lock button; off, it keeps the plain glass look saved here. */
@@ -917,6 +919,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         });
         TextView btnNowPlaying = findViewById(R.id.btnNowPlaying);
         nowPlaying = cfg.topMenu ? null : NowPlaying.create(this, btnNowPlaying);
+        remoteBattery = cfg.topMenu ? null : RemoteBattery.create(this, findViewById(R.id.remoteBattery));
+        if (nowPlaying != null && NowPlaying.fullscreen(this)) {
+            // OK and the start of playback open the full-screen view; play/pause moves to the hold menu.
+            Runnable openFull = () -> {
+                if (resumed) startActivity(new Intent(this, NowPlayingActivity.class));
+            };
+            nowPlaying.setOnOpen(openFull);
+            nowPlaying.setOnPlaybackStart(openFull);
+        }
         if (nowPlaying != null) {
             btnNowPlaying.setOnLongClickListener(v -> {
                 showNowPlayingMenu(v);
@@ -1136,6 +1147,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         restartIdleClock();
         promptsPaused = false;
         if (nowPlaying != null) nowPlaying.start();
+        if (remoteBattery != null) remoteBattery.onResume();
         if (grid.getAdapter() == null) grid.setAdapter(adapter);   // dropped by onTrimMemory
         switch (tileRefresh.onResume(packagesChangedSinceRebuild())) {
             case REBUILD:
@@ -1344,6 +1356,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         RemoteKeys.release(this);
         cancelHoldOk();
         if (nowPlaying != null) nowPlaying.stop();
+        if (remoteBattery != null) remoteBattery.onPause();
         root.removeCallbacks(showIdleClock);
         endReorder();   // Home or another app while reordering keeps the order so far
         wallpaperPlayer.stop();
@@ -3941,6 +3954,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
         LinearLayout rows = panel.findViewById(R.id.rows);
         PopupWindow popup = glassPopup(panel, (int) (200 * density));
+        if (NowPlaying.fullscreen(this)) addSettingsMenuRow(rows, popup, R.string.now_playing_toggle, nowPlaying::playPause);
         addSettingsMenuRow(rows, popup, R.string.now_playing_open, () -> {
             Intent app = nowPlaying.openIntent();
             if (app != null) open(app);
