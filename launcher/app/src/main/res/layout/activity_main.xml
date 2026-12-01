@@ -334,6 +334,17 @@
                 android:orientation="horizontal">
 
                 <TextView
+                    android:id="@+id/btnNowPlaying"
+                    style="@style/TopButton"
+                    android:visibility="gone"
+                    android:maxWidth="380dp"
+                    android:paddingStart="6dp"
+                    android:singleLine="true"
+                    android:ellipsize="end"
+                    android:contentDescription="@string/now_playing"
+                    android:nextFocusDown="@+id/grid" />
+
+                <TextView
                     android:id="@+id/btnInputs"
                     style="@style/TopButton"
                     android:text="@string/inputs"

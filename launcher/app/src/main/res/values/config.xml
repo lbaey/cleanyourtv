@@ -311,6 +311,12 @@
          the app says disconnected (it holds the tunnel to block traffic), so the pill stays green then. Can also be
          set with "vpn_pill" in a theme. -->
     <bool name="vpn_pill">false</bool>
+    <!-- now_playing_pill: a pill before the top buttons showing what plays in the background (Spotify and the
+         like): artwork, title, artist. OK plays or pauses, hold OK offers open app / next / previous. It follows
+         media sessions through Android's callbacks while Home is in front only, and needs this launcher's
+         notification listener allowed once (cmd notification allow_listener com.gathin.tvhome/.GuardRevival);
+         without it the pill stays hidden. Can also be set with "now_playing_pill" in a theme. -->
+    <bool name="now_playing_pill">false</bool>
     <!-- The dock as its own row: a lighter band, no names under the tiles, parked low on the screen with the top
          shelf above it. false makes the dock apps simply the first tiles of one plain grid (still in dock_apps
          order, no empty slots), with names under every tile and the glow behind every focused tile. -->
